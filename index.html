@@ -187,6 +187,78 @@
       color: #888; font-size: 13px; border-top: 1px solid #eee;
     }
 
+    /* ===== Feedback ===== */
+    .feedback-container {
+      max-width: 800px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+    }
+    .feedback-form, .feedback-list {
+      background: #fff; border-radius: 16px; padding: 28px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.04);
+    }
+    .feedback-form h3, .feedback-list h3 {
+      font-size: 18px; margin-bottom: 16px;
+    }
+    .feedback-form input,
+    .feedback-form textarea {
+      width: 100%; padding: 10px 14px; border: 2px solid #e8e8e8;
+      border-radius: 10px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .25s; margin-bottom: 12px;
+      resize: vertical;
+    }
+    .feedback-form input:focus,
+    .feedback-form textarea:focus { border-color: #2d8b4e; }
+    .feedback-form textarea { min-height: 100px; }
+
+    .star-rating {
+      display: flex; gap: 4px; margin-bottom: 12px; direction: rtl;
+    }
+    .star-rating input { display: none; }
+    .star-rating label {
+      font-size: 28px; cursor: pointer; color: #ddd;
+      transition: color .2s;
+    }
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label { color: #ffc107; }
+
+    .feedback-submit-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #2d8b4e, #43a047);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: opacity .25s;
+    }
+    .feedback-submit-btn:hover { opacity: .9; }
+
+    .feedback-item {
+      padding: 14px 0; border-bottom: 1px solid #f0f0f0;
+    }
+    .feedback-item:last-child { border-bottom: none; }
+    .feedback-item .fb-name {
+      font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .feedback-item .fb-stars { color: #ffc107; font-size: 14px; }
+    .feedback-item .fb-msg {
+      font-size: 14px; color: #555; margin-top: 4px;
+    }
+    .feedback-item .fb-time {
+      font-size: 12px; color: #aaa; margin-top: 4px;
+    }
+    .feedback-empty {
+      text-align: center; color: #aaa; font-size: 14px; padding: 40px 0;
+    }
+    .feedback-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #2d8b4e; color: #fff; padding: 12px 28px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .4s;
+      pointer-events: none; z-index: 200;
+    }
+    .feedback-toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .feedback-container { grid-template-columns: 1fr; }
+    }
+
     /* ===== RWD ===== */
     @media (max-width: 768px) {
       nav { padding: 0 20px; }
@@ -206,6 +278,7 @@
       <a href="#tips">安全贴士</a>
       <a href="#guide">储存指南</a>
       <a href="#checklist">自查清单</a>
+      <a href="#feedback">反馈建议</a>
     </div>
   </nav>
 
@@ -358,6 +431,33 @@
     </div>
   </section>
 
+  <!-- ========== Feedback ========== -->
+  <section id="feedback" style="background:#fff;">
+    <h2 class="section-title">💬 提交反馈</h2>
+    <p class="section-sub">你的建议是我们进步的动力，欢迎留下宝贵意见</p>
+    <div class="feedback-container">
+      <div class="feedback-form">
+        <h3>写下你的想法</h3>
+        <input type="text" id="feedback-name" placeholder="你的名字（选填）" maxlength="20">
+        <div class="star-rating">
+          <input type="radio" id="star5" name="rating" value="5"><label for="star5" title="非常满意">★</label>
+          <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="满意">★</label>
+          <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="一般">★</label>
+          <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="不满意">★</label>
+          <input type="radio" id="star1" name="rating" value="1"><label for="star1" title="很不满意">★</label>
+        </div>
+        <textarea id="feedback-msg" placeholder="请写下你的建议、问题或反馈..." maxlength="500"></textarea>
+        <button class="feedback-submit-btn" onclick="submitFeedback()">提交反馈</button>
+      </div>
+      <div class="feedback-list">
+        <h3>历史反馈</h3>
+        <div id="feedback-list-container">
+          <div class="feedback-empty">暂无反馈，来写第一条吧 🎉</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ========== Footer ========== -->
   <footer>
     <p>🌿 食品安全，人人有责 | 数据来源：国家食品安全风险评估中心</p>
@@ -433,6 +533,79 @@
       el.style.transition = 'opacity .5s ease, transform .5s ease';
       observer.observe(el);
     });
+
+    // ===== Feedback =====
+    const FEEDBACK_KEY = 'food-safety-feedback';
+
+    function getFeedbacks() {
+      try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveFeedbacks(list) {
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list));
+    }
+
+    function getStarHtml(n) {
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    function renderFeedbacks() {
+      const container = document.getElementById('feedback-list-container');
+      const list = getFeedbacks();
+      if (!list.length) {
+        container.innerHTML = '<div class="feedback-empty">暂无反馈，来写第一条吧 🎉</div>';
+        return;
+      }
+      container.innerHTML = list.map(fb => {
+        const name = fb.name || '匿名用户';
+        const time = new Date(fb.time).toLocaleString('zh-CN');
+        return `<div class="feedback-item">
+          <div class="fb-name"><span>${name}</span><span class="fb-stars">${getStarHtml(fb.rating||5)}</span></div>
+          <div class="fb-msg">${fb.msg}</div>
+          <div class="fb-time">${time}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function showToast(msg) {
+      let toast = document.querySelector('.feedback-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'feedback-toast';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function submitFeedback() {
+      const name = document.getElementById('feedback-name').value.trim();
+      const rating = document.querySelector('input[name="rating"]:checked');
+      const msg = document.getElementById('feedback-msg').value.trim();
+
+      if (!msg) { showToast('请填写反馈内容'); return; }
+      if (msg.length < 2) { showToast('反馈内容至少 2 个字符'); return; }
+
+      const list = getFeedbacks();
+      list.unshift({
+        name: name || '匿名用户',
+        rating: rating ? parseInt(rating.value) : 5,
+        msg,
+        time: Date.now(),
+      });
+      saveFeedbacks(list);
+      renderFeedbacks();
+
+      document.getElementById('feedback-name').value = '';
+      document.getElementById('feedback-msg').value = '';
+      if (rating) rating.checked = false;
+
+      showToast('感谢你的反馈！🎉');
+    }
+
+    renderFeedbacks();
   </script>
 
 </body>
