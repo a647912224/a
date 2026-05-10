@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>食品安全 - 守护健康生活</title>
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== Nav ===== */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 8px rgba(0,0,0,.06);
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 64px;
+    }
+    .logo {
+      font-size: 22px; font-weight: 800;
+      background: linear-gradient(135deg, #2d8b4e, #56c870);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo span { color: #2d8b4e; }
+    .nav-links { display: flex; gap: 28px; font-weight: 500; font-size: 15px; }
+    .nav-links a { color: #444; transition: color .25s; }
+    .nav-links a:hover { color: #2d8b4e; }
+
+    /* ===== Hero ===== */
+    .hero {
+      margin-top: 64px;
+      min-height: 92vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 40%, #e0f2f1 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232d8b4e' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-content {
+      text-align: center; position: relative; z-index: 1; padding: 40px 24px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(45,139,78,.12);
+      color: #2d8b4e; font-weight: 600; font-size: 14px;
+      padding: 6px 18px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 7vw, 64px);
+      font-weight: 800; line-height: 1.15; margin-bottom: 16px;
+    }
+    .hero h1 span { background: linear-gradient(135deg, #2d8b4e, #43a047); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p {
+      font-size: 18px; color: #555; max-width: 560px; margin: 0 auto 32px;
+    }
+    .hero-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #2d8b4e, #43a047);
+      color: #fff; font-weight: 600; font-size: 16px;
+      padding: 14px 40px; border-radius: 30px;
+      transition: transform .25s, box-shadow .25s;
+      box-shadow: 0 4px 16px rgba(45,139,78,.32);
+    }
+    .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(45,139,78,.38); }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 40px; margin-top: 48px;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-size: 32px; font-weight: 800; color: #2d8b4e; }
+    .hero-stat-label { font-size: 13px; color: #777; margin-top: 2px; }
+
+    /* ===== Section common ===== */
+    section { padding: 80px 48px; }
+    .section-title {
+      text-align: center; font-size: 30px; font-weight: 700; margin-bottom: 12px;
+    }
+    .section-sub {
+      text-align: center; color: #666; font-size: 16px; max-width: 600px; margin: 0 auto 48px;
+    }
+
+    /* ===== Tips Grid ===== */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .tip-card {
+      background: #fff; border-radius: 16px; padding: 28px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.04); transition: transform .3s, box-shadow .3s;
+    }
+    .tip-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,.08); }
+    .tip-icon { font-size: 32px; margin-bottom: 12px; }
+    .tip-card h3 { font-size: 18px; margin-bottom: 8px; }
+    .tip-card p { font-size: 14px; color: #666; }
+
+    /* ===== Temperature Guide ===== */
+    .temp-guide {
+      max-width: 900px; margin: 0 auto;
+      background: #fff; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,.05);
+    }
+    .temp-header {
+      background: linear-gradient(135deg, #2d8b4e, #43a047);
+      color: #fff; padding: 20px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .temp-header h3 { font-size: 18px; }
+    .temp-header span { font-size: 14px; opacity: .85; }
+    .temp-row {
+      display: grid; grid-template-columns: 1fr 100px 80px;
+      align-items: center; padding: 14px 28px; border-bottom: 1px solid #f0f0f0;
+    }
+    .temp-row:last-child { border-bottom: none; }
+    .temp-row .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 2px 10px; border-radius: 10px; text-align: center;
+    }
+    .badge.safe { background: #e8f5e9; color: #2d8b4e; }
+    .badge.warn { background: #fff3e0; color: #e65100; }
+    .badge.danger { background: #ffebee; color: #c62828; }
+
+    /* ===== Checklist ===== */
+    .checklist {
+      max-width: 640px; margin: 0 auto;
+      background: #fff; border-radius: 20px; padding: 32px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.05);
+    }
+    .checklist-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 12px 0; border-bottom: 1px solid #f3f3f3; cursor: pointer;
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input[type="checkbox"] {
+      appearance: none; width: 20px; height: 20px; border-radius: 6px;
+      border: 2px solid #ccc; flex-shrink: 0; margin-top: 3px;
+      cursor: pointer; transition: background .2s, border-color .2s;
+      position: relative;
+    }
+    .checklist-item input[type="checkbox"]:checked {
+      background: #2d8b4e; border-color: #2d8b4e;
+    }
+    .checklist-item input[type="checkbox"]:checked::after {
+      content: '✓'; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%); color: #fff; font-size: 12px; font-weight: 700;
+    }
+    .checklist-item .label { font-size: 15px; }
+    .checklist-item .label.done { text-decoration: line-through; color: #aaa; }
+    .checklist-progress {
+      margin-top: 16px; height: 6px; background: #eee; border-radius: 3px; overflow: hidden;
+    }
+    .checklist-progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #2d8b4e, #56c870);
+      transition: width .4s; border-radius: 3px;
+    }
+    .checklist-count { text-align: center; font-size: 14px; color: #888; margin-top: 8px; }
+
+    /* ===== Alert Banner ===== */
+    .alert-banner {
+      max-width: 900px; margin: 0 auto;
+      background: linear-gradient(135deg, #fff8e1, #fff3e0);
+      border-left: 4px solid #ff9800; border-radius: 12px; padding: 20px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .alert-banner .icon { font-size: 28px; }
+    .alert-banner .text h4 { font-size: 16px; margin-bottom: 4px; }
+    .alert-banner .text p { font-size: 14px; color: #666; }
+
+    /* ===== Footer ===== */
+    footer {
+      text-align: center; padding: 32px 24px;
+      color: #888; font-size: 13px; border-top: 1px solid #eee;
+    }
+
+    /* ===== RWD ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      section { padding: 48px 20px; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+      .temp-row { grid-template-columns: 1fr; gap: 4px; padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Nav ========== -->
+  <nav>
+    <div class="logo">🌿 食安卫士</div>
+    <div class="nav-links">
+      <a href="#tips">安全贴士</a>
+      <a href="#guide">储存指南</a>
+      <a href="#checklist">自查清单</a>
+    </div>
+  </nav>
+
+  <!-- ========== Hero ========== -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-badge">✅ 国家食品安全宣传</div>
+      <h1>守护 <span>舌尖上的安全</span></h1>
+      <p>
+        从农田到餐桌，每一个环节都关乎健康。<br>
+        掌握食品安全知识，为自己和家人的健康保驾护航。
+      </p>
+      <a href="#tips" class="hero-btn">了解更多 →</a>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">200+</div><div class="hero-stat-label">安全指南</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">99.8%</div><div class="hero-stat-label">合格率提升</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">10万+</div><div class="hero-stat-label">受益家庭</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Tips ========== -->
+  <section id="tips">
+    <h2 class="section-title">🥗 食品安全小贴士</h2>
+    <p class="section-sub">养成良好的食品卫生习惯，从这些小细节开始</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">🧼</div>
+        <h3>勤洗手</h3>
+        <p>处理食物前后、饭前便后用肥皂和流动水洗手至少 20 秒。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🥩</div>
+        <h3>生熟分开</h3>
+        <p>生肉、禽、海鲜与即食食品使用不同的砧板和刀具，避免交叉污染。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔥</div>
+        <h3>彻底煮熟</h3>
+        <p>食物中心温度需达到 70°C 以上，尤其是禽肉、蛋类和剩菜。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">❄️</div>
+        <h3>正确冷藏</h3>
+        <p>易腐食品在 2 小时内放入冰箱，冷藏室应保持在 4°C 以下。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📋</div>
+        <h3>查看标签</h3>
+        <p>购买包装食品时注意生产日期、保质期和贮存条件。</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💧</div>
+        <h3>安全水源</h3>
+        <p>清洗蔬果和烹饪使用清洁自来水，不喝生水。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Temperature Guide ========== -->
+  <section id="guide" style="background: #fff;">
+    <h2 class="section-title">🌡️ 食品储存温度指南</h2>
+    <p class="section-sub">不同食品需要不同的储存温度，正确的温度能有效抑制细菌滋生</p>
+
+    <div class="alert-banner" style="margin-bottom: 32px;">
+      <span class="icon">⚠️</span>
+      <div class="text">
+        <h4>危险温度带：4°C – 60°C</h4>
+        <p>细菌在此温度范围内繁殖最快，食物在此区间存放不要超过 2 小时。</p>
+      </div>
+    </div>
+
+    <div class="temp-guide">
+      <div class="temp-header">
+        <h3>食品类别</h3>
+        <span>推荐温度</span>
+        <span>安全等级</span>
+      </div>
+      <div class="temp-row">
+        <span>🥩 鲜肉、禽类</span>
+        <span>-18°C 以下</span>
+        <span class="badge safe">✅ 安全</span>
+      </div>
+      <div class="temp-row">
+        <span>🥛 乳制品</span>
+        <span>2 – 4°C</span>
+        <span class="badge safe">✅ 安全</span>
+      </div>
+      <div class="temp-row">
+        <span>🥚 蛋类</span>
+        <span>2 – 5°C</span>
+        <span class="badge safe">✅ 安全</span>
+      </div>
+      <div class="temp-row">
+        <span>🍚 熟食剩饭</span>
+        <span>4°C 以下</span>
+        <span class="badge warn">⚠️ 需冷藏</span>
+      </div>
+      <div class="temp-row">
+        <span>🍣 海鲜</span>
+        <span>0 – 4°C</span>
+        <span class="badge warn">⚠️ 尽快食用</span>
+      </div>
+      <div class="temp-row">
+        <span>🥬 叶菜类</span>
+        <span>0 – 4°C</span>
+        <span class="badge safe">✅ 安全</span>
+      </div>
+      <div class="temp-row">
+        <span>🍕 常温食品</span>
+        <span>室温阴凉</span>
+        <span class="badge safe">✅ 安全</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Checklist ========== -->
+  <section id="checklist">
+    <h2 class="section-title">📝 厨房安全自查清单</h2>
+    <p class="section-sub">每天花 1 分钟检查这些项目，让厨房更安全</p>
+    <div class="checklist" id="checklist-app">
+      <div class="checklist-item" data-idx="0">
+        <input type="checkbox">
+        <span class="label">砧板已经清洗并晾干</span>
+      </div>
+      <div class="checklist-item" data-idx="1">
+        <input type="checkbox">
+        <span class="label">生熟食品分开存放</span>
+      </div>
+      <div class="checklist-item" data-idx="2">
+        <input type="checkbox">
+        <span class="label">冰箱温度在 4°C 以下</span>
+      </div>
+      <div class="checklist-item" data-idx="3">
+        <input type="checkbox">
+        <span class="label">没有过期的食品或调料</span>
+      </div>
+      <div class="checklist-item" data-idx="4">
+        <input type="checkbox">
+        <span class="label">抹布已清洗并消毒</span>
+      </div>
+      <div class="checklist-item" data-idx="5">
+        <input type="checkbox">
+        <span class="label">厨余垃圾已密封并清理</span>
+      </div>
+      <div class="checklist-progress">
+        <div class="checklist-progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="checklist-count" id="checklist-count">已完成 0 / 6</div>
+    </div>
+  </section>
+
+  <!-- ========== Footer ========== -->
+  <footer>
+    <p>🌿 食品安全，人人有责 | 数据来源：国家食品安全风险评估中心</p>
+    <p style="margin-top:6px;">&copy; 2026 食安卫士 &middot; 守护健康生活</p>
+  </footer>
+
+  <script>
+    // Checklist interactivity
+    const items = document.querySelectorAll('.checklist-item');
+    const bar = document.getElementById('progress-bar');
+    const countEl = document.getElementById('checklist-count');
+
+    items.forEach(item => {
+      const cb = item.querySelector('input[type="checkbox"]');
+      const label = item.querySelector('.label');
+
+      // Load state from localStorage
+      const stored = localStorage.getItem('food-safety-checklist');
+      if (stored) {
+        const arr = JSON.parse(stored);
+        if (arr[item.dataset.idx]) {
+          cb.checked = true;
+          label.classList.add('done');
+        }
+      }
+
+      cb.addEventListener('change', () => {
+        label.classList.toggle('done', cb.checked);
+        updateProgress();
+        saveState();
+      });
+
+      // Click on item (outside checkbox) toggles
+      item.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'INPUT') {
+          cb.checked = !cb.checked;
+          label.classList.toggle('done', cb.checked);
+          updateProgress();
+          saveState();
+        }
+      });
+    });
+
+    function updateProgress() {
+      const checked = document.querySelectorAll('.checklist-item input:checked').length;
+      const total = items.length;
+      const pct = (checked / total) * 100;
+      bar.style.width = pct + '%';
+      countEl.textContent = `已完成 ${checked} / ${total}`;
+    }
+
+    function saveState() {
+      const arr = [];
+      document.querySelectorAll('.checklist-item input').forEach(cb => arr.push(cb.checked));
+      localStorage.setItem('food-safety-checklist', JSON.stringify(arr));
+    }
+
+    updateProgress();
+
+    // Intersection Observer for fade-in animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.tip-card, .temp-row, .checklist-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity .5s ease, transform .5s ease';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>

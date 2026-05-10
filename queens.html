@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>八皇后 - 经典棋类谜题</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #1a1a3e, #24243e);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+    .container {
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 36px 40px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      border: 1px solid rgba(255,255,255,.08);
+      max-width: 700px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center; font-weight: 700; font-size: 26px;
+      letter-spacing: 2px; margin-bottom: 4px;
+    }
+    h1 small { font-size: 14px; font-weight: 400; opacity: .6; letter-spacing: 0; }
+    .sub {
+      text-align: center; font-size: 14px; opacity: .55; margin-bottom: 24px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+    }
+    .toolbar-left { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 18px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: #6c5ce7; color: #fff; }
+    .btn-primary:hover { box-shadow: 0 4px 16px rgba(108,92,231,.4); }
+    .btn-danger { background: #e74c3c; color: #fff; }
+    .btn-danger:hover { box-shadow: 0 4px 16px rgba(231,76,60,.35); }
+    .btn-success { background: #00b894; color: #fff; }
+    .btn-success:hover { box-shadow: 0 4px 16px rgba(0,184,148,.4); }
+    .btn-outline {
+      background: transparent; color: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,.4); color: #fff; }
+
+    .status {
+      font-size: 14px; padding: 6px 16px; border-radius: 8px;
+      background: rgba(255,255,255,.06);
+    }
+    .status.ok { background: rgba(0,184,148,.2); color: #55efc4; }
+    .status.err { background: rgba(231,76,60,.2); color: #fab1a0; }
+    .status.win { background: rgba(253,203,110,.2); color: #fdcb6e; }
+
+    /* Chessboard */
+    .cell {
+      aspect-ratio: 1;
+      width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(24px, 5vw, 42px);
+      cursor: pointer;
+      transition: background .15s;
+      position: relative;
+    }
+    .cell.white { background: #f0d9b5; }
+    .cell.black { background: #b58863; }
+    .cell.white.attack { background: #e8a0a0; }
+    .cell.black.attack { background: #b56a6a; }
+    .cell.white:hover { background: #e6d09e; }
+    .cell.black:hover { background: #a87a56; }
+    .cell.white.attack:hover { background: #d99090; }
+    .cell.black.attack:hover { background: #a55e5e; }
+
+    .queen {
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.3));
+      transition: transform .2s;
+      line-height: 1;
+    }
+    .cell:not(.attack) .queen { animation: pop .25s ease; }
+
+    @keyframes pop {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* Board wrapper with labels */
+    .board-wrapper {
+      margin: 0 auto;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .board-with-labels {
+      display: grid;
+      grid-template-columns: 22px repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr) 22px;
+      align-items: stretch;
+      justify-items: stretch;
+    }
+    .board-with-labels .board {
+      grid-column: 2 / 10;
+      grid-row: 1 / 9;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border: 2px solid rgba(255,255,255,.15);
+      border-radius: 8px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .row-label, .col-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px; font-weight: 600;
+      pointer-events: none;
+      user-select: none;
+    }
+    .row-label { color: rgba(255,255,255,.3); grid-column: 1; }
+    .col-label { color: rgba(255,255,255,.3); grid-row: 9; }
+    .board-with-labels .corner {
+      grid-column: 1;
+      grid-row: 9;
+    }
+
+    /* Info */
+    .info {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 18px;
+      font-size: 14px; opacity: .7;
+    }
+    .info .count { font-weight: 700; color: #6c5ce7; font-size: 18px; }
+
+    /* Solutions list */
+    .solutions-toggle {
+      text-align: center; margin-top: 16px;
+    }
+    .solutions-toggle button {
+      background: none; border: none; color: rgba(255,255,255,.5);
+      cursor: pointer; font-size: 13px; text-decoration: underline;
+    }
+    .solutions-toggle button:hover { color: rgba(255,255,255,.8); }
+    .solution-list {
+      display: none; margin-top: 12px; max-height: 200px; overflow-y: auto;
+      background: rgba(0,0,0,.2); border-radius: 8px; padding: 12px;
+    }
+    .solution-list.open { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sol-btn {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px; color: rgba(255,255,255,.6);
+      padding: 4px 12px; font-size: 12px; cursor: pointer;
+    }
+    .sol-btn:hover { background: rgba(108,92,231,.3); border-color: #6c5ce7; color: #fff; }
+
+    @media (max-width: 520px) {
+      .container { padding: 20px 16px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-left { justify-content: center; }
+      .status { text-align: center; }
+      .info { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>♕ 八皇后 <small>Eight Queens</small></h1>
+  <p class="sub">在 8×8 棋盘上放置 8 个皇后，使它们互不攻击</p>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn btn-primary" onclick="solve()">✨ 求解</button>
+      <button class="btn btn-success" onclick="nextSolution()">➡️ 下一解</button>
+      <button class="btn btn-danger" onclick="clearBoard()">🗑️ 清空</button>
+      <button class="btn btn-outline" onclick="randomPlace()">🎲 随机</button>
+    </div>
+    <span class="status" id="status">放置 0 / 8 个皇后</span>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="board-with-labels" id="boardWithLabels">
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+
+  <div class="info">
+    <span>💡 点击格子放置/移除皇后</span>
+    <span>冲突: <span class="count" id="conflicts">0</span></span>
+  </div>
+
+  <div class="solutions-toggle">
+    <button onclick="toggleSolutions()">📖 查看所有 92 个解</button>
+  </div>
+  <div class="solution-list" id="solutionList"></div>
+</div>
+
+<script>
+  const N = 8;
+  let queens = new Array(N).fill(-1); // queens[row] = col
+  let boardEl = document.getElementById('board');
+  let labelsEl = document.getElementById('boardWithLabels');
+  let statusEl = document.getElementById('status');
+  let conflictsEl = document.getElementById('conflicts');
+  let solutions = [];
+  let solutionIdx = -1;
+  const colLetters = 'abcdefgh';
+
+  // ---- Board rendering ----
+  function render() {
+    boardEl.innerHTML = '';
+    // Remove old labels (keep only the board child)
+    while (labelsEl.children.length > 1) {
+      labelsEl.removeChild(labelsEl.lastChild);
+    }
+    const attackMap = computeAttackMap();
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'white' : 'black');
+        if (attackMap[r][c]) cell.classList.add('attack');
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        cell.addEventListener('click', () => toggleQueen(r, c));
+
+        if (queens[r] === c) {
+          cell.innerHTML = '<span class="queen">♕</span>';
+        }
+
+        boardEl.appendChild(cell);
+      }
+    }
+
+    // Row labels (1-8, left side, reversed: row 0 = top = rank 8)
+    for (let r = 0; r < N; r++) {
+      const label = document.createElement('div');
+      label.className = 'row-label';
+      label.style.gridRow = (r + 1) + '';
+      label.textContent = 8 - r;
+      labelsEl.appendChild(label);
+    }
+
+    // Column labels (a-h, bottom)
+    for (let c = 0; c < N; c++) {
+      const label = document.createElement('div');
+      label.className = 'col-label';
+      label.style.gridColumn = (c + 2) + '';
+      label.textContent = colLetters[c];
+      labelsEl.appendChild(label);
+    }
+
+    // Corner cell (bottom-left)
+    const corner = document.createElement('div');
+    corner.className = 'corner';
+    labelsEl.appendChild(corner);
+
+    updateStatus();
+  }
+
+  // ---- Attack detection ----
+  function computeAttackMap() {
+    const attack = Array.from({ length: N }, () => Array(N).fill(false));
+
+    for (let r = 0; r < N; r++) {
+      if (queens[r] === -1) continue;
+      const c = queens[r];
+
+      for (let i = 0; i < N; i++) {
+        if (i !== r) attack[i][c] = true;           // column
+        if (i !== c) attack[r][i] = true;           // row
+        // diagonals
+        const d1r = r + i, d1c = c + i;
+        const d2r = r + i, d2c = c - i;
+        const d3r = r - i, d3c = c + i;
+        const d4r = r - i, d4c = c - i;
+        if (d1r < N && d1c < N) attack[d1r][d1c] = true;
+        if (d2r < N && d2c >= 0) attack[d2r][d2c] = true;
+        if (d3r >= 0 && d3c < N) attack[d3r][d3c] = true;
+        if (d4r >= 0 && d4c >= 0) attack[d4r][d4c] = true;
+      }
+    }
+    return attack;
+  }
+
+  function countConflicts() {
+    const placed = queens.filter(c => c !== -1).length;
+    if (placed <= 1) return 0;
+
+    const cols = new Set();
+    const diag1 = new Set(); // r + c
+    const diag2 = new Set(); // r - c
+    let conflicts = 0;
+
+    for (let r = 0; r < N; r++) {
+      if (queens[r] === -1) continue;
+      const c = queens[r];
+      const d1 = r + c;
+      const d2 = r - c;
+
+      if (cols.has(c)) conflicts++;
+      if (diag1.has(d1)) conflicts++;
+      if (diag2.has(d2)) conflicts++;
+      cols.add(c);
+      diag1.add(d1);
+      diag2.add(d2);
+    }
+    return conflicts;
+  }
+
+  function isSolved() {
+    return queens.every(c => c !== -1) && countConflicts() === 0;
+  }
+
+  function updateStatus() {
+    const placed = queens.filter(c => c !== -1).length;
+    const conflicts = countConflicts();
+    conflictsEl.textContent = conflicts;
+
+    statusEl.className = 'status';
+    if (isSolved()) {
+      statusEl.classList.add('win');
+      statusEl.textContent = '🎉 恭喜！完美解！ (' + placed + ' / 8)';
+    } else if (conflicts > 0) {
+      statusEl.classList.add('err');
+      statusEl.textContent = '⚠️ 存在 ' + conflicts + ' 处冲突 (' + placed + ' / 8)';
+    } else if (placed === 8) {
+      // No conflicts and placed 8 — this shouldn't happen except solved
+      statusEl.classList.add('win');
+      statusEl.textContent = '🎉 完美！(' + placed + ' / 8)';
+    } else {
+      statusEl.classList.add('ok');
+      statusEl.textContent = '放置 ' + placed + ' / 8 个皇后';
+    }
+  }
+
+  // ---- Actions ----
+  function toggleQueen(r, c) {
+    if (queens[r] === c) {
+      queens[r] = -1;
+    } else {
+      queens[r] = c;
+    }
+    render();
+  }
+
+  function clearBoard() {
+    queens = new Array(N).fill(-1);
+    solutionIdx = -1;
+    render();
+  }
+
+  function randomPlace() {
+    clearBoard();
+    const cols = [...Array(N).keys()];
+    for (let i = cols.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cols[i], cols[j]] = [cols[j], cols[i]];
+    }
+    queens = cols.slice();
+    // may have conflicts — that's fine
+    render();
+  }
+
+  // ---- Solver ----
+  function solve() {
+    solutions = [];
+    const cols = new Array(N).fill(false);
+    const diag1 = new Array(2 * N - 1).fill(false);
+    const diag2 = new Array(2 * N - 1).fill(false);
+    const board = new Array(N).fill(-1);
+
+    function backtrack(r) {
+      if (r === N) {
+        solutions.push([...board]);
+        return;
+      }
+      for (let c = 0; c < N; c++) {
+        if (cols[c] || diag1[r + c] || diag2[r - c + N - 1]) continue;
+        board[r] = c;
+        cols[c] = diag1[r + c] = diag2[r - c + N - 1] = true;
+        backtrack(r + 1);
+        cols[c] = diag1[r + c] = diag2[r - c + N - 1] = false;
+        board[r] = -1;
+      }
+    }
+
+    backtrack(0);
+
+    if (solutions.length === 0) return;
+
+    solutionIdx = 0;
+    queens = [...solutions[0]];
+    render();
+    updateSolutionsList();
+    statusEl.className = 'status win';
+    statusEl.textContent = '🎉 找到第 1 个解（共 ' + solutions.length + ' 个）';
+  }
+
+  function nextSolution() {
+    if (solutions.length === 0) {
+      solve();
+      return;
+    }
+    solutionIdx = (solutionIdx + 1) % solutions.length;
+    queens = [...solutions[solutionIdx]];
+    render();
+    statusEl.className = 'status win';
+    statusEl.textContent = '🎉 第 ' + (solutionIdx + 1) + ' 个解（共 ' + solutions.length + ' 个）';
+  }
+
+  // ---- Solutions list ----
+  function toggleSolutions() {
+    const list = document.getElementById('solutionList');
+    const isOpen = list.classList.toggle('open');
+    if (isOpen && solutions.length === 0) {
+      solve();
+    }
+    if (isOpen) {
+      updateSolutionsList();
+    }
+  }
+
+  function updateSolutionsList() {
+    const list = document.getElementById('solutionList');
+    if (!list.classList.contains('open')) return;
+    list.innerHTML = solutions.map((sol, i) => {
+      const active = i === solutionIdx ? ' style="background:rgba(108,92,231,.4);border-color:#6c5ce7;color:#fff;"' : '';
+      return `<button class="sol-btn"${active} onclick="loadSolution(${i})">#${i + 1}</button>`;
+    }).join('');
+  }
+
+  function loadSolution(idx) {
+    solutionIdx = idx;
+    queens = [...solutions[idx]];
+    render();
+    updateSolutionsList();
+    statusEl.className = 'status win';
+    statusEl.textContent = '🎉 第 ' + (idx + 1) + ' 个解（共 ' + solutions.length + ' 个）';
+  }
+
+  // ---- Init ----
+  render();
+</script>
+
+</body>
+</html>
